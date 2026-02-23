@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Laboratório - Eletricidade</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+        /* ================= ESTRUTURA GLOBAL ================= */
+        :root {
+            --primary-color: #10b981; 
+            --primary-hover: #059669;
+            --bg-color: #f0fdf4; 
+            --surface-color: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ================= ÁREA CENTRAL (CARD CORPORATIVO) ================= */
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 48px;
+            width: 100%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            animation: fadeIn 0.4s ease-in-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .card::-webkit-scrollbar { width: 6px; }
+        .card::-webkit-scrollbar-track { background: transparent; }
+        .card::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-weight: 600; font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        h2 { font-weight: 400; font-size: 1.1rem; margin-top: 0; margin-bottom: 30px; color: var(--text-muted); }
+        .desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 16px; }
+        .mini-desc { color: var(--text-muted); font-size: 0.8rem; margin-top: -4px; margin-bottom: 12px; display: block; }
+
+        /* ================= BOTÕES E INPUTS ================= */
+        button, input, select {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 8px 0;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            outline: none;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input, select { background: #f9fafb; color: var(--text-main); }
+
+        input:focus, select:focus {
+            background: var(--surface-color);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+        }
+
+        .input-destaque {
+            border: 2px solid var(--primary-color);
+            background: #f0fdf4;
+            font-weight: 500;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover { background-color: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
+        button:active { transform: translateY(0); }
+
+        .btn-voltar, .btn-secundario { background-color: transparent; color: var(--text-main); border: 1px solid var(--border-color); box-shadow: none; }
+        .btn-voltar:hover, .btn-secundario:hover { background-color: #f3f4f6; box-shadow: none; }
+
+        .btn-perigo { background-color: var(--danger-color); color: white; }
+        .btn-perigo:hover { background-color: #dc2626; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2); }
+
+        .tela { display: none; }
+        .ativa { display: block; animation: fadeIn 0.3s ease-in-out; }
+
+        /* ================= GRID DE ESCOLHAS ================= */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .module-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(16, 185, 129, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        .module-img { height: 120px; background-color: #e5e7eb; background-size: cover; background-position: center; border-bottom: 1px solid var(--border-color); }
+        .module-title { padding: 16px 10px; font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+        .botoes-rodape { display: flex; gap: 12px; margin-top: 20px; }
+
+        /* ================= GRUPOS E REGISTROS ================= */
+        .grupo, .registro {
+            background: #f9fafb;
+            padding: 20px;
+            margin: 16px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .registro strong { color: var(--text-main); font-weight: 600; }
+        .status-ok { color: var(--success-color); font-weight: 600; }
+        .status-erro { color: var(--danger-color); font-weight: 600; }
+        
+        /* Quadro de Informação (Nodal) */
+        .info-box {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #bae6fd;
+        }
+        .info-box strong { color: #075985; }
+
+        hr { border: 0; border-top: 1px solid var(--border-color); margin: 30px 0; }
+        .divisor-escuro { border-top: 1px dashed var(--border-color); margin: 16px 0; }
+        .flex-row { display: flex; gap: 10px; margin-top: 8px; }
+
+        /* ================= RESISTOR DINÂMICO ================= */
+        .resistor-dinamico {
+            position: relative;
+            width: 320px;
+            height: 70px;
+            margin: 40px auto;
+            background: #e1c699;
+            border-radius: 8px;
+            border: 1px solid #c8a873;
+        }
+        .resistor-dinamico::before, .resistor-dinamico::after { content: ""; position: absolute; width: 80px; height: 8px; background: #9ca3af; top: 31px; }
+        .resistor-dinamico::before { left: -80px; } 
+        .resistor-dinamico::after { right: -80px; }
+        .faixa-dinamica { position: absolute; width: 14px; height: 100%; }
+        #c_f1 { left: 50px; } #c_f2 { left: 90px; } #c_f3 { left: 130px; } #c_f4 { left: 180px; } #c_f5 { left: 250px; }
+
+        @media(max-width: 768px) {
+            .container { padding: 10px; width: 100%; }
+            .card { padding: 24px; max-height: 100vh; border-radius: 8px; }
+            .botoes-rodape { flex-direction: column; }
+            .grid-cards { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div id="inicio" class="tela ativa">
+            <h1>Instituto Federal</h1>
+            <h2>Laboratório de Eletricidade</h2>
+            <div style="max-width: 400px; margin: 0 auto;">
+                <button onclick="mostrarTela('loginProfessor')">Portal do Professor</button>
+                <button class="btn-secundario" onclick="mostrarTela('loginGrupo')">Acesso de Alunos</button>
+            </div>
+        </div>
+
+        <div id="loginProfessor" class="tela">
+            <div style="max-width: 400px; margin: 0 auto;">
+                <h1>Acesso Institucional</h1>
+                <p class="desc">Insira a credencial do professor para visualizar as métricas.</p>
+                <input type="password" id="senhaProfessor" placeholder="Senha de acesso">
+                <button onclick="entrarProfessor()">Autenticar</button>
+                <button onclick="mostrarTela('inicio')" class="btn-voltar">Voltar</button>
+            </div>
+        </div>
+
+        <div id="menuProfessor" class="tela">
+            <h1>Painel de Controle</h1>
+            <p class="desc">Selecione o módulo para visualizar as medições enviadas pelos grupos.</p>
+            <div class="grid-cards">
+                <div class="module-card" onclick="mostrarRegistros('Série')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Resistores em Série</div></div>
+                <div class="module-card" onclick="mostrarRegistros('Paralelo')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Resistores em Paralelo</div></div>
+                <div class="module-card" onclick="mostrarRegistros('Misto')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Circuito Misto</div></div>
+                <div class="module-card" onclick="mostrarRegistros('Divisor de Tensão')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Divisor de Tensão</div></div>
+                <div class="module-card" onclick="mostrarRegistros('Divisor de Corrente')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Divisor de Corrente</div></div>
+                <div class="module-card" onclick="mostrarRegistros('Análise Nodal')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Análise Nodal</div></div>
+                <div class="module-card" onclick="mostrarRegistros('Cores')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1563203369-26f2e4a5ccf7?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Código de Cores</div></div>
+            </div>
+            <hr>
+            <button onclick="mostrarTela('inicio')" class="btn-voltar" style="max-width: 300px; margin: 0 auto; display: block;">Encerrar Sessão</button>
+        </div>
+
+        <div id="listaProfessor" class="tela">
+            <h1 id="tituloListaProfessor">Registros do Laboratório</h1>
+            <div id="listaRegistros"></div>
+            <button onclick="mostrarTela('menuProfessor')" class="btn-voltar" style="max-width: 300px; margin: 20px auto 0; display: block;">Retornar ao Painel</button>
+        </div>
+
+        <div id="loginGrupo" class="tela">
+            <div style="max-width: 400px; margin: 0 auto;">
+                <h1>Acesso do Grupo</h1>
+                <p class="desc">Identifique seu grupo de bancada para iniciar a atividade.</p>
+                <input type="text" id="nomeGrupo" placeholder="Identificação (ex: Grupo A)">
+                <input type="password" id="senhaGrupo" placeholder="Senha do Grupo">
+                <button onclick="entrarGrupo()">Acessar Bancada</button>
+                <button onclick="mostrarTela('inicio')" class="btn-voltar">Voltar</button>
+            </div>
+        </div>
+
+        <div id="escolhaGrupo" class="tela">
+            <h1>Módulos de Atividade</h1>
+            <p class="desc">Selecione a prática laboratorial a ser reportada.</p>
+            <div class="grid-cards">
+                <div class="module-card" onclick="abrirAtividade('serie')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Resistores em Série</div></div>
+                <div class="module-card" onclick="abrirAtividade('paralelo')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Resistores em Paralelo</div></div>
+                <div class="module-card" onclick="abrirAtividade('misto')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Circuito Misto</div></div>
+                <div class="module-card" onclick="abrirAtividade('divisorTensao')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Divisor de Tensão</div></div>
+                <div class="module-card" onclick="abrirAtividade('divisorCorrente')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Divisor de Corrente</div></div>
+                <div class="module-card" onclick="abrirAtividade('analiseNodal')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Análise Nodal</div></div>
+                <div class="module-card" onclick="abrirAtividade('cores')"><div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1563203369-26f2e4a5ccf7?auto=format&fit=crop&w=400&q=80')"></div><div class="module-title">Código de Cores</div></div>
+            </div>
+            <hr>
+            <div class="botoes-rodape">
+                <button onclick="mostrarResultadosGrupo()" class="btn-secundario">Consultar Avaliações</button>
+                <button onclick="mostrarTela('loginGrupo')" class="btn-voltar">Sair da Sessão</button>
+            </div>
+        </div>
+
+        <div id="serie" class="tela">
+            <h1>Associação em Série</h1>
+            <input type="text" id="infoSerie" class="input-destaque" placeholder="Nº da Lista / Questão (Ex: Lista 1 - Questão 2)">
+            <input type="text" id="serieValores" placeholder="Valores base. Ex: 10, 20, 30">
+            <hr><p class="desc" style="font-weight:500;">Dados do Multímetro:</p>
+            <input type="number" id="nomSerie" placeholder="1. Resistência Nominal (Ω)">
+            <input type="number" id="medSerie" placeholder="2. Resistência Medida (Ω)">
+            <input type="number" id="deltaSerie" placeholder="3. Erro Relativo - ΔR (%)">
+            <div class="botoes-rodape"><button onclick="enviarExercicio('Série')">Submeter</button><button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar">Cancelar</button></div>
+        </div>
+
+        <div id="paralelo" class="tela">
+            <h1>Associação em Paralelo</h1>
+            <input type="text" id="infoParalelo" class="input-destaque" placeholder="Nº da Lista / Questão (Ex: Lista 1 - Questão 2)">
+            <input type="text" id="paraleloValores" placeholder="Valores base. Ex: 10, 20, 30">
+            <hr><p class="desc" style="font-weight:500;">Dados do Multímetro:</p>
+            <input type="number" id="nomParalelo" placeholder="1. Resistência Nominal (Ω)">
+            <input type="number" id="medParalelo" placeholder="2. Resistência Medida (Ω)">
+            <input type="number" id="deltaParalelo" placeholder="3. Erro Relativo - ΔR (%)">
+            <div class="botoes-rodape"><button onclick="enviarExercicio('Paralelo')">Submeter</button><button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar">Cancelar</button></div>
+        </div>
+
+        <div id="misto" class="tela">
+            <h1>Circuito Misto</h1>
+            <input type="text" id="infoMisto" class="input-destaque" placeholder="Nº da Lista / Questão (Ex: Lista 1 - Questão 2)">
+            <div id="grupos"></div><button onclick="adicionarGrupo()" class="btn-secundario" style="border-style: dashed;">+ Adicionar Bloco</button>
+            <hr><p class="desc" style="font-weight:500;">Dados Totais:</p>
+            <input type="number" id="nomMisto" placeholder="1. Resistência Nominal Total (Ω)">
+            <input type="number" id="medMisto" placeholder="2. Resistência Medida Total (Ω)">
+            <input type="number" id="deltaMisto" placeholder="3. Erro Relativo Total - ΔR (%)">
+            <div class="botoes-rodape"><button onclick="enviarExercicio('Misto')">Submeter</button><button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar">Cancelar</button></div>
+        </div>
+
+        <div id="divisorTensao" class="tela">
+            <h1>Divisor de Tensão</h1>
+            <input type="text" id="infoDivisorTensao" class="input-destaque" placeholder="Nº da Lista / Questão (Ex: Lista 1 - Questão 2)">
+            <input type="number" id="dtVin" placeholder="Tensão da Fonte - Vin (V)">
+            <input type="number" id="dtRloc" placeholder="Resistência Localizada - Rloc (Ω)">
+            <input type="number" id="dtReq" placeholder="Resistência Equivalente - Req (Ω)">
+            <hr><p class="desc" style="font-weight:500;">Dados do Multímetro (Tensão no Resistor Localizado):</p>
+            <input type="number" id="nomDivisorTensao" placeholder="1. Tensão Nominal Calculada - Vloc (V)">
+            <input type="number" id="medDivisorTensao" placeholder="2. Tensão Medida - Vloc (V)">
+            <input type="number" id="deltaDivisorTensao" placeholder="3. Erro Relativo - ΔV (%)">
+            <div class="botoes-rodape"><button onclick="enviarExercicio('Divisor de Tensão')">Submeter</button><button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar">Cancelar</button></div>
+        </div>
+
+        <div id="divisorCorrente" class="tela">
+            <h1>Divisor de Corrente</h1>
+            <input type="text" id="infoDivisorCorrente" class="input-destaque" placeholder="Nº da Lista / Questão (Ex: Lista 1 - Questão 2)">
+            <input type="number" id="dcIin" placeholder="Corrente Total da Fonte - Iin (mA)">
+            <input type="number" id="dcRloc" placeholder="Resistência Localizada - Rloc (Ω)">
+            <input type="number" id="dcReq" placeholder="Resistência Equivalente - Req (Ω)">
+            <hr><p class="desc" style="font-weight:500;">Dados do Multímetro (Corrente no Resistor Localizado):</p>
+            <input type="number" id="nomDivisorCorrente" placeholder="1. Corrente Nominal Calculada - Iloc (mA)">
+            <input type="number" id="medDivisorCorrente" placeholder="2. Corrente Medida - Iloc (mA)">
+            <input type="number" id="deltaDivisorCorrente" placeholder="3. Erro Relativo - ΔI (%)">
+            <div class="botoes-rodape"><button onclick="enviarExercicio('Divisor de Corrente')">Submeter</button><button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar">Cancelar</button></div>
+        </div>
+
+        <div id="cores" class="tela">
+            <h1>Código de Cores</h1>
+            <input type="text" id="infoCores" class="input-destaque" placeholder="Nº da Lista / Questão (Ex: Lista 1 - Questão 2)">
+            <div class="resistor-dinamico">
+                <div class="faixa-dinamica" id="c_f1"></div><div class="faixa-dinamica" id="c_f2"></div><div class="faixa-dinamica" id="c_f3"></div><div class="faixa-dinamica" id="c_f4"></div><div class="faixa-dinamica" id="c_f5"></div>
+            </div>
+            <select id="tipo"><option value="4">Padrão 4 Faixas</option><option value="5">Padrão 5 Faixas</option></select>
+            <div style="display:flex; gap:10px;"><select id="faixa1"></select><select id="faixa2"></select><select id="faixa3"></select></div>
+            <div style="display:flex; gap:10px;"><select id="multiplicador"></select><select id="tolerancia"></select></div>
+            <hr>
+            <input type="number" id="nomCores" placeholder="1. Valor Nominal (Ω)">
+            <input type="number" id="medCores" placeholder="2. Valor Medido (Ω)">
+            <input type="number" id="deltaCores" placeholder="3. Erro Relativo - ΔR (%)">
+            <div class="botoes-rodape"><button onclick="enviarExercicio('Cores')">Submeter</button><button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar">Cancelar</button></div>
+        </div>
+
+        <div id="analiseNodal" class="tela">
+            <h1>Análise Nodal</h1>
+            <input type="text" id="infoAnaliseNodal" class="input-destaque" placeholder="Nº da Lista / Questão (Ex: Lista 1 - Questão 2)">
+            
+            <div class="info-box">
+                <strong>Onde ficam os componentes no circuito?</strong><br><br>
+                • <strong>R1:</strong> Fica no primeiro ramo, ligado entre o <strong>Nó A (Va)</strong> e a Fonte V1 (ou ao terra se V1=0).<br>
+                • <strong>R2:</strong> Fica no terceiro ramo. Se for circuito de 1 Nó, liga o <strong>Nó A (Va)</strong> à Fonte V3/terra. Se for de 2 Nós, ele pode ser o componente central interligando os nós.<br>
+                • <strong>R3:</strong> Fica no segundo ramo, ligado entre o <strong>Nó A (Va)</strong> e a Fonte V2 (ou ao terra).<br>
+                <br>
+                <em>* Se houver um Nó B (Vb), a mesma lógica se aplica aos resistores R4, R5 e R6, que ficarão interligados ao Nó B.</em>
+            </div>
+
+            <p class="desc">Defina os parâmetros do circuito para cálculos dos nós e avaliação das margens de erro (ΔR).</p>
+            <label style="font-weight:600; color:var(--text-main);">Quantos nós tem o circuito?</label>
+            <select id="anQtdNosSelect" onchange="mudarNosNodal()">
+                <option value="1">1 Nó (Va)</option>
+                <option value="2">2 Nós (Va e Vb)</option>
+            </select>
+
+            <div class="grupo" id="blocoVaMain">
+                <strong>Parâmetros Nó A (Va)</strong>
+                <div class="flex-row"><input type="number" id="vr1" step="any" placeholder="Tensão Vr1 (V)"><input type="number" id="r1" step="any" placeholder="Resistor R1 (Ω)"></div>
+                <div class="flex-row"><input type="number" id="vr2" step="any" placeholder="Tensão Vr2 (V)"><input type="number" id="r2" step="any" placeholder="Resistor R2 (Ω)"></div>
+                <div class="flex-row"><input type="number" id="vr3" step="any" placeholder="Tensão Vr3 (V)"><input type="number" id="r3" step="any" placeholder="Resistor R3 (Ω)"></div>
+            </div>
+
+            <div class="grupo" id="blocoVbMain" style="display:none;">
+                <strong>Parâmetros Nó B (Vb)</strong>
+                <div class="flex-row"><input type="number" id="vr4" step="any" placeholder="Tensão Vr4 (V)"><input type="number" id="r4" step="any" placeholder="Resistor R4 (Ω)"></div>
+                <div class="flex-row"><input type="number" id="vr5" step="any" placeholder="Tensão Vr5 (V)"><input type="number" id="r5" step="any" placeholder="Resistor R5 (Ω)"></div>
+                <div class="flex-row"><input type="number" id="vr6" step="any" placeholder="Tensão Vr6 (V)"><input type="number" id="r6" step="any" placeholder="Resistor R6 (Ω)"></div>
+            </div>
+
+            <hr>
+            <p class="desc" style="font-weight:600; color:var(--text-main); margin-bottom: 0;">Medições do Grupo (Tensões e Correntes)</p>
+            <span class="mini-desc">Insira a leitura base e medida para o sistema avaliar a conformidade do seu Erro Relativo (Δ).</span>
+            
+            <div class="grupo">
+                <strong>Tensões Nodais</strong>
+                <div class="flex-row" style="margin-top:10px;">
+                    <input type="number" id="va_nom" step="any" placeholder="Va Nominal">
+                    <input type="number" id="va_med" step="any" placeholder="Va Medido">
+                    <input type="number" id="va_delta" step="any" placeholder="ΔR Va (%)">
+                </div>
+                <div class="flex-row" id="medicoesVbMain" style="display:none;">
+                    <input type="number" id="vb_nom" step="any" placeholder="Vb Nominal">
+                    <input type="number" id="vb_med" step="any" placeholder="Vb Medido">
+                    <input type="number" id="vb_delta" step="any" placeholder="ΔR Vb (%)">
+                </div>
+            </div>
+
+            <div class="grupo">
+                <strong>Correntes dos Ramos (I)</strong>
+                <div class="flex-row"><input type="number" id="i1_nom" step="any" placeholder="I1 Nom"><input type="number" id="i1_med" step="any" placeholder="I1 Med"><input type="number" id="i1_delta" step="any" placeholder="ΔR I1 (%)"></div>
+                <div class="flex-row"><input type="number" id="i2_nom" step="any" placeholder="I2 Nom"><input type="number" id="i2_med" step="any" placeholder="I2 Med"><input type="number" id="i2_delta" step="any" placeholder="ΔR I2 (%)"></div>
+                <div class="flex-row"><input type="number" id="i3_nom" step="any" placeholder="I3 Nom"><input type="number" id="i3_med" step="any" placeholder="I3 Med"><input type="number" id="i3_delta" step="any" placeholder="ΔR I3 (%)"></div>
+                <div id="correntesVbMain" style="display:none;">
+                    <div class="flex-row"><input type="number" id="i4_nom" step="any" placeholder="I4 Nom"><input type="number" id="i4_med" step="any" placeholder="I4 Med"><input type="number" id="i4_delta" step="any" placeholder="ΔR I4 (%)"></div>
+                    <div class="flex-row"><input type="number" id="i5_nom" step="any" placeholder="I5 Nom"><input type="number" id="i5_med" step="any" placeholder="I5 Med"><input type="number" id="i5_delta" step="any" placeholder="ΔR I5 (%)"></div>
+                    <div class="flex-row"><input type="number" id="i6_nom" step="any" placeholder="I6 Nom"><input type="number" id="i6_med" step="any" placeholder="I6 Med"><input type="number" id="i6_delta" step="any" placeholder="ΔR I6 (%)"></div>
+                </div>
+            </div>
+
+            <div class="botoes-rodape">
+                <button onclick="enviarExercicio('Análise Nodal')">Submeter Medições</button>
+                <button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar">Cancelar</button>
+            </div>
+        </div>
+
+        <div id="resultadoGrupo" class="tela">
+            <h1>Avaliações</h1>
+            <p class="desc">Abaixo estão os relatórios corrigidos pelo docente.</p>
+            <div id="listaGrupo"></div>
+            <button onclick="mostrarTela('escolhaGrupo')" class="btn-voltar" style="max-width: 300px; margin: 20px auto 0; display:block;">Retornar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let grupoAtual = "";
+    let dbName = "registrosLabIF";
+
+    // ================= NAVEGAÇÃO E AUTH =================
+    function mostrarTela(id) {
+        document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+        document.getElementById(id).classList.add("ativa");
+    }
+
+    function entrarProfessor() {
+        let inputSenha = document.getElementById("senhaProfessor");
+        if (inputSenha.value === "eletroif") { 
+            inputSenha.value = ""; 
+            mostrarTela("menuProfessor"); 
+        } else { 
+            alert("Credencial inválida."); 
+        }
+    }
+
+    function entrarGrupo() {
+        let nome = document.getElementById("nomeGrupo").value.trim();
+        let senha = document.getElementById("senhaGrupo").value;
+        if (!nome || !senha) return alert("Preencha as credenciais do grupo.");
+        
+        let grupos = JSON.parse(localStorage.getItem("gruposIF")) || {};
+        if (!grupos[nome]) {
+            grupos[nome] = senha;
+        } else if (grupos[nome] !== senha) {
+            return alert("Senha incorreta.");
+        }
+        
+        localStorage.setItem("gruposIF", JSON.stringify(grupos));
+        grupoAtual = nome;
+        mostrarTela("escolhaGrupo");
+    }
+
+    function abrirAtividade(id) {
+        // Limpa os campos quando abrir uma atividade nova
+        document.querySelectorAll("input[type=number], input[type=text]").forEach(i => {
+            if (i.id !== "nomeGrupo" && i.id !== "senhaGrupo") i.value = "";
+        });
+        if (document.getElementById("grupos")) document.getElementById("grupos").innerHTML = ""; 
+        
+        if (id === 'analiseNodal') {
+            document.getElementById("anQtdNosSelect").value = "1";
+            mudarNosNodal();
+        }
+        if (id === 'cores') atualizarResistor();
+        mostrarTela(id);
+    }
+
+    // ================= LÓGICAS PADRÃO =================
+    function extrairValores(inputString) { 
+        return inputString.split(",").map(Number).filter(v => !isNaN(v) && v > 0); 
+    }
+
+    function adicionarGrupo() {
+        let div = document.createElement("div"); 
+        div.className = "grupo";
+        div.innerHTML = `
+            <select class="tipoGrupo" style="margin-bottom:8px;">
+                <option value="serie">Série</option>
+                <option value="paralelo">Paralelo</option>
+            </select>
+            <input class="valoresGrupo" placeholder="Ex: 10, 20, 30" style="margin-bottom:8px;">
+            <button onclick="this.parentElement.remove()" class="btn-perigo">Remover</button>
+        `;
+        document.getElementById("grupos").appendChild(div);
+    }
+
+    // Lógica Cores
+    const dicCores = { "Preto": "black", "Marrom": "#8B4513", "Vermelho": "red", "Laranja": "orange", "Amarelo": "#eab308", "Verde": "#16a34a", "Azul": "#2563eb", "Violeta": "#8b5cf6", "Cinza": "gray", "Branco": "white", "Dourado": "#ca8a04", "Prateado": "silver" };
+    const digitos = { "Preto": 0, "Marrom": 1, "Vermelho": 2, "Laranja": 3, "Amarelo": 4, "Verde": 5, "Azul": 6, "Violeta": 7, "Cinza": 8, "Branco": 9 };
+    const mults = { "Preto": 1, "Marrom": 10, "Vermelho": 100, "Laranja": 1000, "Amarelo": 10000, "Verde": 100000, "Azul": 1000000, "Violeta": 10000000, "Cinza": 100000000, "Branco": 1000000000, "Dourado": 0.1, "Prateado": 0.01 };
+    
+    function preencherSelect(id, obj) { 
+        const s = document.getElementById(id); 
+        s.innerHTML = ''; 
+        for (let cor in obj) { 
+            let opt = document.createElement("option"); 
+            opt.value = cor; 
+            opt.text = cor; 
+            s.appendChild(opt); 
+        } 
+    }
+
+    preencherSelect("faixa1", digitos); 
+    preencherSelect("faixa2", digitos); 
+    preencherSelect("faixa3", digitos); 
+    preencherSelect("multiplicador", mults); 
+    preencherSelect("tolerancia", { "Dourado": "±5%", "Prateado": "±10%" });
+
+    function atualizarResistor() {
+        const t = document.getElementById("tipo").value;
+        document.getElementById("c_f1").style.background = dicCores[document.getElementById("faixa1").value];
+        document.getElementById("c_f2").style.background = dicCores[document.getElementById("faixa2").value];
+        
+        if (t === "5") { 
+            document.getElementById("c_f3").style.display = "block"; 
+            document.getElementById("faixa3").style.display = "block"; 
+            document.getElementById("c_f3").style.background = dicCores[document.getElementById("faixa3").value]; 
+        } else { 
+            document.getElementById("c_f3").style.display = "none"; 
+            document.getElementById("faixa3").style.display = "none"; 
+        }
+        
+        document.getElementById("c_f4").style.background = dicCores[document.getElementById("multiplicador").value];
+        document.getElementById("c_f5").style.background = dicCores[document.getElementById("tolerancia").value];
+    }
+    document.querySelectorAll("#cores select").forEach(s => s.addEventListener("change", atualizarResistor));
+
+    // ================= LÓGICA ANÁLISE NODAL =================
+    function mudarNosNodal() {
+        let val = document.getElementById("anQtdNosSelect").value;
+        if (val === "2") {
+            document.getElementById("blocoVbMain").style.display = "block";
+            document.getElementById("medicoesVbMain").style.display = "flex";
+            document.getElementById("correntesVbMain").style.display = "block";
+        } else {
+            document.getElementById("blocoVbMain").style.display = "none";
+            document.getElementById("medicoesVbMain").style.display = "none";
+            document.getElementById("correntesVbMain").style.display = "none";
+        }
+    }
+
+    function calcDeltaInterno(nominal, medido) {
+        if (!nominal || nominal === 0) return 0; 
+        return (((medido - nominal) / nominal) * 100);
+    }
+
+    // ================= ENVIO PARA O BANCO (LocalStorage) =================
+    function enviarExercicio(tipoEx) {
+        let idSufix = tipoEx === 'Série' ? 'Serie' : tipoEx === 'Paralelo' ? 'Paralelo' : tipoEx === 'Misto' ? 'Misto' : tipoEx === 'Divisor de Tensão' ? 'DivisorTensao' : tipoEx === 'Divisor de Corrente' ? 'DivisorCorrente' : tipoEx === 'Análise Nodal' ? 'AnaliseNodal' : 'Cores';
+        
+        // Coleta o número da lista e questão informada pelo aluno
+        let infoAtividade = document.getElementById("info" + idSufix).value.trim();
+        if (!infoAtividade) {
+            return alert("Por favor, preencha o número da Lista e Questão.");
+        }
+
+        if (tipoEx === 'Análise Nodal') {
+            let qtdNos = parseInt(document.getElementById("anQtdNosSelect").value);
+            
+            let vr1 = Number(document.getElementById("vr1").value), r1 = Number(document.getElementById("r1").value);
+            let vr2 = Number(document.getElementById("vr2").value), r2 = Number(document.getElementById("r2").value);
+            let vr3 = Number(document.getElementById("vr3").value), r3 = Number(document.getElementById("r3").value);
+            
+            if (!r1 || !r2 || !r3) return alert("As resistências R1, R2 e R3 não podem ser vazias ou zero.");
+            
+            // Cálculo Millman / Nodal Teórico
+            let numVa = -(vr1/r1) - (vr2/r2) - (-vr3/r3);
+            let denVa = (1/r1) + (1/r2) + (1/r3);
+            let gabaritoVa = numVa / denVa;
+            
+            let gabaritoVb = 0;
+            let vr4 = 0, r4 = 0, vr5 = 0, r5 = 0, vr6 = 0, r6 = 0;
+            
+            if (qtdNos === 2) {
+                vr4 = Number(document.getElementById("vr4").value); r4 = Number(document.getElementById("r4").value);
+                vr5 = Number(document.getElementById("vr5").value); r5 = Number(document.getElementById("r5").value);
+                vr6 = Number(document.getElementById("vr6").value); r6 = Number(document.getElementById("r6").value);
+                if (!r4 || !r5 || !r6) return alert("As resistências R4, R5 e R6 não podem ser vazias ou zero.");
+                
+                let numVb = -(vr4/r4) - (vr5/r5) - (-vr6/r6);
+                let denVb = (1/r4) + (1/r5) + (1/r6);
+                gabaritoVb = numVb / denVb;
+            }
+
+            let teoCorrentes = [
+                (gabaritoVa - vr1) / r1,
+                (gabaritoVa - vr2) / r2,
+                (gabaritoVa + vr3) / r3, 
+                qtdNos === 2 ? (gabaritoVb - vr4) / r4 : 0,
+                qtdNos === 2 ? (gabaritoVb - vr5) / r5 : 0,
+                qtdNos === 2 ? (gabaritoVb + vr6) / r6 : 0
+            ];
+
+            function gv(id) { return Number(document.getElementById(id).value) || 0; }
+
+            let nodalInfo = {
+                qtdNos: qtdNos,
+                entradas: { vr1, r1, vr2, r2, vr3, r3, vr4, r4, vr5, r5, vr6, r6 },
+                va: { teorico: gabaritoVa, nom: gv('va_nom'), med: gv('va_med'), deltaAluno: gv('va_delta'), gabaritoDelta: calcDeltaInterno(gv('va_nom'), gv('va_med')) },
+                vb: qtdNos === 2 ? { teorico: gabaritoVb, nom: gv('vb_nom'), med: gv('vb_med'), deltaAluno: gv('vb_delta'), gabaritoDelta: calcDeltaInterno(gv('vb_nom'), gv('vb_med')) } : null,
+                correntes: []
+            };
+
+            let qtdRamos = qtdNos === 2 ? 6 : 3;
+            for (let i = 1; i <= qtdRamos; i++) {
+                nodalInfo.correntes.push({
+                    id: i, nom: gv(`i${i}_nom`), med: gv(`i${i}_med`),
+                    deltaAluno: gv(`i${i}_delta`), gabaritoDelta: calcDeltaInterno(gv(`i${i}_nom`), gv(`i${i}_med`)),
+                    teorico: teoCorrentes[i-1]
+                });
+            }
+
+            let descDados = qtdNos === 1 ? `1 Nó Analisado` : `2 Nós Analisados`;
+            let registros = JSON.parse(localStorage.getItem(dbName)) || [];
+            
+            registros.push({ grupo: grupoAtual, tipo: tipoEx, infoAtividade: infoAtividade, dados: descDados, nodalInfo: nodalInfo, divulgado: false });
+            localStorage.setItem(dbName, JSON.stringify(registros));
+            
+            alert("Dados Nodal registrados com sucesso.");
+            mostrarTela("escolhaGrupo");
+            return; 
+        }
+
+        // Lógica para demais experimentos
+        let gabaritoNominal = 0; 
+        let descDados = "";
+
+        if (tipoEx === 'Série') { 
+            let vals = extrairValores(document.getElementById("serieValores").value); 
+            if(vals.length===0) return alert("Insira os valores."); 
+            gabaritoNominal = vals.reduce((a, b) => a + b, 0); 
+            descDados = `Base: ${vals.join(', ')} Ω`; 
+        } else if (tipoEx === 'Paralelo') { 
+            let vals = extrairValores(document.getElementById("paraleloValores").value); 
+            if(vals.length===0) return alert("Insira os valores."); 
+            gabaritoNominal = 1 / vals.reduce((a, b) => a + (1/b), 0); 
+            descDados = `Base: ${vals.join(', ')} Ω`; 
+        } else if (tipoEx === 'Misto') { 
+            let grupos = document.querySelectorAll(".grupo"); 
+            if(grupos.length===0) return alert("Adicione os blocos."); 
+            grupos.forEach((g, idx) => { 
+                let t = g.querySelector(".tipoGrupo").value; 
+                let v = extrairValores(g.querySelector(".valoresGrupo").value); 
+                if(v.length > 0) { 
+                    let req = t==="serie" ? v.reduce((a, b) => a + b, 0) : 1 / v.reduce((a, b) => a + (1/b), 0); 
+                    gabaritoNominal += req; 
+                    descDados += `[B${idx+1}: ${t}(${v.join(', ')})] `; 
+                } 
+            }); 
+        } else if (tipoEx === 'Divisor de Tensão') { 
+            let vin = Number(document.getElementById("dtVin").value), rloc = Number(document.getElementById("dtRloc").value), req = Number(document.getElementById("dtReq").value); 
+            if(!vin || !rloc || !req) return alert("Preencha todos os campos."); 
+            gabaritoNominal = (rloc / req) * vin; 
+            descDados = `Vin: ${vin}V | Rloc: ${rloc}Ω | Req: ${req}Ω`; 
+        } else if (tipoEx === 'Divisor de Corrente') { 
+            let iin = Number(document.getElementById("dcIin").value), rloc = Number(document.getElementById("dcRloc").value), req = Number(document.getElementById("dcReq").value); 
+            if(!iin || !rloc || !req) return alert("Preencha todos os campos."); 
+            gabaritoNominal = (req / rloc) * iin; 
+            descDados = `Iin: ${iin}mA | Rloc: ${rloc}Ω | Req: ${req}Ω`; 
+        } else if (tipoEx === 'Cores') { 
+            let t = document.getElementById("tipo").value, c1 = document.getElementById("faixa1").value, c2 = document.getElementById("faixa2").value, c3 = document.getElementById("faixa3").value, mul = document.getElementById("multiplicador").value; 
+            if(t === "5") { 
+                gabaritoNominal = (digitos[c1]*100 + digitos[c2]*10 + digitos[c3]) * mults[mul]; 
+                descDados = `5 Faixas`; 
+            } else { 
+                gabaritoNominal = (digitos[c1]*10 + digitos[c2]) * mults[mul]; 
+                descDados = `4 Faixas`; 
+            } 
+        }
+
+        let nomAluno = Number(document.getElementById("nom" + idSufix).value);
+        let medAluno = Number(document.getElementById("med" + idSufix).value);
+        let deltaAluno = Number(document.getElementById("delta" + idSufix).value);
+
+        let gabaritoDelta = ((medAluno - gabaritoNominal) / gabaritoNominal) * 100;
+        if (!nomAluno || !medAluno || (!deltaAluno && deltaAluno !== 0)) return alert("Preencha todos os campos de medição.");
+
+        let registros = JSON.parse(localStorage.getItem(dbName)) || [];
+        registros.push({ 
+            grupo: grupoAtual, tipo: tipoEx, infoAtividade: infoAtividade, dados: descDados, nomAluno: nomAluno, medAluno: medAluno, 
+            deltaAluno: deltaAluno, gabaritoNominal: parseFloat(gabaritoNominal.toFixed(2)), 
+            gabaritoDelta: parseFloat(gabaritoDelta.toFixed(2)), divulgado: false 
+        });
+        
+        localStorage.setItem(dbName, JSON.stringify(registros));
+        alert("Dados registrados com sucesso.");
+        mostrarTela("escolhaGrupo");
+    }
+
+    // ================= PROFESSOR E ALUNO LECTURE =================
+    function mostrarRegistros(tipo) {
+        document.getElementById("tituloListaProfessor").innerText = `Registros: ${tipo}`;
+        let registros = JSON.parse(localStorage.getItem(dbName)) || [];
+        let lista = document.getElementById("listaRegistros"); 
+        lista.innerHTML = "";
+        
+        let filtrados = registros.filter(r => r.tipo === tipo);
+        if (filtrados.length === 0) {
+            lista.innerHTML = "<p class='desc' style='text-align:center'>Nenhum registro.</p>";
+            return mostrarTela("listaProfessor");
+        }
+
+        filtrados.forEach((r) => {
+            let indexReal = registros.indexOf(r);
+            
+            if (r.tipo === 'Análise Nodal') {
+                let n = r.nodalInfo;
+                if (!n || !n.va) {
+                    lista.innerHTML += `
+                    <div class="registro">
+                        <strong>Grupo:</strong> <span style="color:var(--primary-color)">${r.grupo}</span> <br>
+                        <strong>Topologia:</strong> ${r.dados}<br>
+                        <div style="color:var(--danger-color); font-weight:600; margin-top:10px;">[Aviso] Registro antigo ou corrompido sem dados estruturados.</div>
+                        <hr class="divisor-escuro">
+                        <button onclick="apagarRegistro(${indexReal}, '${tipo}')" class="btn-perigo" style="margin-top:8px; width:auto; padding:8px 16px; float:right;">Excluir Submissão</button>
+                        <div style="clear:both"></div>
+                    </div>`;
+                    return; 
+                }
+
+                let e = n.entradas || { vr1:'?', r1:'?', vr2:'?', r2:'?', vr3:'?', r3:'?', vr4:'?', r4:'?', vr5:'?', r5:'?', vr6:'?', r6:'?' };
+                let teoricoVa = n.va.teorico || 0;
+                let gabaritoDeltaVa = n.va.gabaritoDelta || 0;
+                let acertouVaNom = Math.abs(n.va.nom - teoricoVa) <= (Math.abs(teoricoVa) * 0.05 + 0.01);
+                let acertouVaDelta = Math.abs(n.va.deltaAluno - gabaritoDeltaVa) <= 1.0;
+
+                let entradasHTML = `
+                    <div style="background: #e5e7eb; padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 0.9rem; color: #374151;">
+                        <strong style="color: #111827; font-size: 1rem;">Parâmetros de Circuito:</strong><br><br>
+                        <strong>Nó A:</strong> V1=${e.vr1}V, R1=${e.r1}Ω | V2=${e.vr2}V, R2=${e.r2}Ω | V3=${e.vr3}V, R3=${e.r3}Ω<br>
+                        ${n.qtdNos === 2 ? `<strong>Nó B:</strong> V4=${e.vr4}V, R4=${e.r4}Ω | V5=${e.vr5}V, R5=${e.r5}Ω | V6=${e.vr6}V, R6=${e.r6}Ω` : ''}
+                    </div>
+                `;
+
+                let extraVb = '';
+                if (n.qtdNos === 2 && n.vb) {
+                    let teoricoVb = n.vb.teorico || 0;
+                    let gabaritoDeltaVb = n.vb.gabaritoDelta || 0;
+                    let acertouVbNom = Math.abs(n.vb.nom - teoricoVb) <= (Math.abs(teoricoVb) * 0.05 + 0.01);
+                    let acertouVbDelta = Math.abs(n.vb.deltaAluno - gabaritoDeltaVb) <= 1.0;
+                    extraVb = `
+                    <hr class="divisor-escuro">
+                    <strong>TENSÃO NÓ B (Vb):</strong><br>
+                    Cálculo Aluno: ${n.vb.nom}V | <strong>Gabarito Real: ${teoricoVb.toFixed(4)}V</strong> <span class="${acertouVbNom?'status-ok':'status-erro'}">${acertouVbNom?"[✔]":"[X]"}</span><br>
+                    Medição Prática: ${n.vb.med}V<br>
+                    ΔR Aluno: ${n.vb.deltaAluno}% | <strong>ΔR Gabarito: ${gabaritoDeltaVb.toFixed(2)}%</strong> <span class="${acertouVbDelta?'status-ok':'status-erro'}">${acertouVbDelta?"[✔]":"[X]"}</span><br>
+                    `;
+                }
+
+                let correntesHTML = '<hr class="divisor-escuro"><strong>AVALIAÇÃO DE CORRENTES:</strong><br>';
+                if (n.correntes && n.correntes.length > 0) {
+                    n.correntes.forEach(c => {
+                        let teoricoC = c.teorico || 0;
+                        let gabaritoDeltaC = c.gabaritoDelta || 0;
+                        let acertouCNom = Math.abs(c.nom - teoricoC) <= (Math.abs(teoricoC) * 0.05 + 0.01) || Math.abs(c.nom - (teoricoC*1000)) <= (Math.abs(teoricoC*1000) * 0.05 + 0.01);
+                        let acertouCDelta = Math.abs(c.deltaAluno - gabaritoDeltaC) <= 1.0;
+                        
+                        correntesHTML += `
+                        <div style="margin-top: 8px; padding: 10px; background: #ffffff; border: 1px solid var(--border-color); border-radius: 6px;">
+                            <strong style="color:var(--primary-color)">Corrente I${c.id}:</strong><br>
+                            <span style="font-size:0.9rem">
+                            <strong>Nominal:</strong> Aluno = ${c.nom} | <strong>Gabarito = ${teoricoC.toFixed(4)} A</strong> <span class="${acertouCNom?'status-ok':'status-erro'}">${acertouCNom?"[✔ OK]":"[X]"}</span><br>
+                            <strong>Erro (Δ):</strong> Aluno = ${c.deltaAluno}% | <strong>Gabarito = ${gabaritoDeltaC.toFixed(2)}%</strong> <span class="${acertouCDelta?'status-ok':'status-erro'}">${acertouCDelta?"[✔ OK]":"[X]"}</span>
+                            </span>
+                        </div>`;
+                    });
+                }
+
+                lista.innerHTML += `
+                <div class="registro">
+                    <strong>Grupo:</strong> <span style="color:var(--primary-color)">${r.grupo}</span> <br>
+                    <strong>Atividade:</strong> ${r.infoAtividade || 'Não informada'}<br>
+                    <strong>Topologia Base:</strong> ${r.dados}<br>
+                    ${entradasHTML}
+                    <strong>TENSÃO NÓ A (Va):</strong><br>
+                    Cálculo Aluno: ${n.va.nom}V | <strong>Gabarito Real: ${teoricoVa.toFixed(4)}V</strong> <span class="${acertouVaNom?'status-ok':'status-erro'}">${acertouVaNom?"[✔]":"[X]"}</span><br>
+                    Medição Prática: ${n.va.med}V<br>
+                    ΔR Aluno: ${n.va.deltaAluno}% | <strong>ΔR Gabarito: ${gabaritoDeltaVa.toFixed(2)}%</strong> <span class="${acertouVaDelta?'status-ok':'status-erro'}">${acertouVaDelta?"[✔]":"[X]"}</span><br>
+                    ${extraVb}
+                    ${correntesHTML}
+                    <hr class="divisor-escuro">
+                    ${!r.divulgado ? `<button onclick="divulgarNota(${indexReal}, '${tipo}')" class="btn-secundario" style="margin-top:8px; width:auto; padding:8px 16px;">Aprovar Relatório</button>` : `<span class="status-ok" style="display:inline-block; margin-top:12px">Avaliação Liberada ✔</span>`}
+                    <button onclick="apagarRegistro(${indexReal}, '${tipo}')" class="btn-perigo" style="margin-top:8px; width:auto; padding:8px 16px; float:right;">Excluir</button>
+                    <div style="clear:both"></div>
+                </div>`;
+            } else {
+                let uni = (r.tipo === 'Divisor de Tensão') ? 'V' : (r.tipo === 'Divisor de Corrente') ? 'mA' : 'Ω';
+                let acertouNom = Math.abs(r.nomAluno - r.gabaritoNominal) <= (Math.abs(r.gabaritoNominal) * 0.05 + 0.01);
+                let acertouDelta = Math.abs(r.deltaAluno - r.gabaritoDelta) <= 1.0;
+                
+                lista.innerHTML += `
+                <div class="registro">
+                    <strong>Grupo:</strong> <span style="color:var(--primary-color)">${r.grupo}</span><br>
+                    <strong>Atividade:</strong> ${r.infoAtividade || 'Não informada'}<br>
+                    <strong>Parâmetros:</strong> ${r.dados}<br><hr class="divisor-escuro">
+                    <strong>Valor Nominal:</strong><br> Aluno: ${r.nomAluno} ${uni} | Sistema: ${r.gabaritoNominal} ${uni} <span class="${acertouNom ? 'status-ok':'status-erro'}">${acertouNom ? "(Validado)" : "(Incorreto)"}</span><br>
+                    <strong style="color: var(--primary-color);">Medição Direta:</strong> ${r.medAluno} ${uni}<br>
+                    <strong>Erro Relativo Calculado (%):</strong><br> Aluno: ${r.deltaAluno}% | Sistema: ${r.gabaritoDelta}% <span class="${acertouDelta ? 'status-ok':'status-erro'}">${acertouDelta ? "(Validado)" : "(Incorreto)"}</span><br>
+                    <hr class="divisor-escuro">
+                    ${!r.divulgado ? `<button onclick="divulgarNota(${indexReal}, '${tipo}')" class="btn-secundario" style="margin-top:8px; width:auto; padding:8px 16px;">Aprovar Relatório</button>` : `<span class="status-ok" style="display:inline-block; margin-top:12px">Avaliação Liberada ✔</span>`}
+                    <button onclick="apagarRegistro(${indexReal}, '${tipo}')" class="btn-perigo" style="margin-top:8px; width:auto; padding:8px 16px; float:right;">Excluir</button>
+                    <div style="clear:both"></div>
+                </div>`;
+            }
+        });
+        mostrarTela("listaProfessor");
+    }
+
+    function divulgarNota(index, tipo) { 
+        let registros = JSON.parse(localStorage.getItem(dbName)) || []; 
+        registros[index].divulgado = true; 
+        localStorage.setItem(dbName, JSON.stringify(registros)); 
+        mostrarRegistros(tipo); 
+    }
+
+    function apagarRegistro(index, tipo) { 
+        if (confirm("Confirma exclusão?")) { 
+            let registros = JSON.parse(localStorage.getItem(dbName)) || []; 
+            registros.splice(index, 1); 
+            localStorage.setItem(dbName, JSON.stringify(registros)); 
+            mostrarRegistros(tipo); 
+        } 
+    }
+
+    function mostrarResultadosGrupo() {
+        let registros = JSON.parse(localStorage.getItem(dbName)) || [];
+        let lista = document.getElementById("listaGrupo"); 
+        lista.innerHTML = "";
+        let achou = false;
+
+        registros.forEach(r => {
+            if (r.grupo === grupoAtual && r.divulgado) {
+                achou = true;
+                if (r.tipo === 'Análise Nodal') {
+                    let n = r.nodalInfo;
+                    if (!n || !n.va) return; 
+
+                    let teoricoVa = n.va.teorico || 0;
+                    let gabaritoDeltaVa = n.va.gabaritoDelta || 0;
+                    let acertouVaNom = Math.abs(n.va.nom - teoricoVa) <= (Math.abs(teoricoVa) * 0.05 + 0.01);
+                    let acertouVaDelta = Math.abs(n.va.deltaAluno - gabaritoDeltaVa) <= 1.0;
+
+                    let extraVb = '';
+                    if (n.qtdNos === 2 && n.vb) {
+                        let teoricoVb = n.vb.teorico || 0;
+                        let acertouVbNom = Math.abs(n.vb.nom - teoricoVb) <= (Math.abs(teoricoVb) * 0.05 + 0.01);
+                        let acertouVbDelta = Math.abs(n.vb.deltaAluno - (n.vb.gabaritoDelta || 0)) <= 1.0;
+                        extraVb = `
+                        <br><br><strong>Tensão Nó B (Vb):</strong><br>
+                        Nominal: ${n.vb.nom}V <span class="${acertouVbNom?'status-ok':'status-erro'}">${acertouVbNom?"- Validado":"- Revisar: "+teoricoVb.toFixed(4)+"V"}</span><br>
+                        Medido: ${n.vb.med}V<br>
+                        Erro Avaliado: ${n.vb.deltaAluno}% <span class="${acertouVbDelta?'status-ok':'status-erro'}">${acertouVbDelta?"- Erro Correto":"- Refazer Cálculo!"}</span><br>
+                        `;
+                    }
+
+                    let correntesHTML = '<br><br><strong>Auditoria de Correntes:</strong><br>';
+                    if (n.correntes && n.correntes.length > 0) {
+                        n.correntes.forEach(c => {
+                            let acertouCDelta = Math.abs(c.deltaAluno - (c.gabaritoDelta || 0)) <= 1.0;
+                            correntesHTML += `I${c.id}: ΔR = ${c.deltaAluno}% <span class="${acertouCDelta?'status-ok':'status-erro'}">${acertouCDelta?"- OK":"- Refazer!"}</span><br>`;
+                        });
+                    }
+
+                    lista.innerHTML += `
+                    <div class="registro">
+                        <strong>Módulo:</strong> ${r.tipo}<br>
+                        <strong>Atividade:</strong> ${r.infoAtividade || 'Não informada'}<br><br>
+                        <strong>Tensão Nó A (Va):</strong><br>
+                        Nominal: ${n.va.nom}V <span class="${acertouVaNom?'status-ok':'status-erro'}">${acertouVaNom?"- Validado":"- Revisar: "+teoricoVa.toFixed(4)+"V"}</span><br>
+                        Medido: ${n.va.med}V<br>
+                        Erro Avaliado: ${n.va.deltaAluno}% <span class="${acertouVaDelta?'status-ok':'status-erro'}">${acertouVaDelta?"- Erro Correto":"- Refazer Cálculo!"}</span><br>
+                        ${extraVb}
+                        ${correntesHTML}
+                    </div>`;
+                } else {
+                    let uni = (r.tipo === 'Divisor de Tensão') ? 'V' : (r.tipo === 'Divisor de Corrente') ? 'mA' : 'Ω';
+                    let acertouNom = Math.abs(r.nomAluno - r.gabaritoNominal) <= (Math.abs(r.gabaritoNominal) * 0.05 + 0.01);
+                    let acertouDelta = Math.abs(r.deltaAluno - r.gabaritoDelta) <= 1.0;
+                    
+                    lista.innerHTML += `
+                    <div class="registro">
+                        <strong>Módulo de Prática:</strong> ${r.tipo}<br>
+                        <strong>Atividade:</strong> ${r.infoAtividade || 'Não informada'}<br><br>
+                        <strong>Nominal Calculado:</strong> ${r.nomAluno} ${uni} <span class="${acertouNom ? 'status-ok':'status-erro'}">${acertouNom ? "- Correto" : "- Ideal: "+r.gabaritoNominal+" "+uni}</span><br>
+                        <strong>Medição do Multímetro:</strong> ${r.medAluno} ${uni}<br>
+                        <strong>Erro Relativo:</strong> ${r.deltaAluno}% <span class="${acertouDelta ? 'status-ok':'status-erro'}">${acertouDelta ? "- Correto" : "- Ideal: "+r.gabaritoDelta+"%"}</span>
+                    </div>`;
+                }
+            }
+        });
+
+        if (!achou) lista.innerHTML = "<p class='desc' style='text-align:center'>Não há avaliações liberadas.</p>";
+        mostrarTela("resultadoGrupo");
+    }
+</script>
+</body>
+</html>
